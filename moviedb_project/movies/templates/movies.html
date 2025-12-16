@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">{{ section|default:"All Movies" }}</h2>
+<div class="row">
+  {% for m in movies %}
+  <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+    <a class="text-decoration-none" href="{% url 'movie_detail' m.id %}">
+      {% if m.poster_path %}
+      <img class="img-fluid rounded" src="https://image.tmdb.org/t/p/w500{{ m.poster_path }}" alt="{{ m.title }}">
+      {% else %}
+      <div class="ratio ratio-2x3 bg-light rounded d-flex align-items-center justify-content-center">
+        <span class="text-muted small">No poster</span>
+      </div>
+      {% endif %}
+      <div class="small mt-2 text-dark">{{ m.title }}</div>
+      <div class="small text-muted">⭐ {{ m.vote_average }}</div>
+    </a>
+  </div>
+  {% empty %}
+    <p>No movies found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

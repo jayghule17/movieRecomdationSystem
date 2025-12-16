@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-3">
+    {% if tv.poster_path %}
+      <img class="img-fluid rounded shadow" src="https://image.tmdb.org/t/p/w500{{ tv.poster_path }}" alt="{{ tv.name }}">
+    {% endif %}
+  </div>
+
+  <div class="col-md-9">
+    <h2>{{ tv.name }}</h2>
+    <p class="text-muted">
+      First air: {{ tv.first_air_date }} • Seasons: {{ tv.number_of_seasons }} • Episodes: {{ tv.number_of_episodes }}
+      • ⭐ {{ tv.vote_average }}
+    </p>
+    <p>{{ tv.overview }}</p>
+    <p><strong>Genres:</strong>
+      {% for g in tv.genres %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+    </p>
+    <p><strong>Networks:</strong>
+      {% for n in tv.networks %}{{ n.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+    </p>
+
+    {% if trailer_key %}
+      <button class="btn btn-danger mt-3" id="playTrailerBtn">▶ Play Trailer</button>
+    {% else %}
+      <p class="text-muted mt-3">No trailer available.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div id="trailerContainer" class="mt-4" style="display:none;">
+  <h4>Trailer</h4>
+  <div class="ratio ratio-16x9">
+    <iframe id="trailerPlayer" src="" title="YouTube trailer" frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
+    </iframe>
+  </div>
+</div>
+
+<script>
+  const trailerKey = "{{ trailer_key|default:'' }}";
+  document.getElementById('playTrailerBtn')?.addEventListener('click', function() {
+    const container = document.getElementById('trailerContainer');
+    const player = document.getElementById('trailerPlayer');
+    player.src = `https://www.youtube.com/embed/${trailerKey}?autoplay=1`;
+    container.style.display = 'block';
+    this.style.display = 'none';
+  });
+</script>
+
+<hr class="my-4">
+
+<h4 class="mt-4">Top Cast</h4>
+<div class="row">
+  {% for c in cast %}
+  <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4 text-center">
+    {% if c.profile_path %}
+      <img class="img-fluid rounded-circle shadow-sm" src="https://image.tmdb.org/t/p/w500{{ c.profile_path }}" alt="{{ c.name }}">
+    {% endif %}
+    <div class="small fw-semibold mt-2">{{ c.name }}</div>
+    <div class="small text-muted">
+      {% if c.roles and c.roles.0.character %}{{ c.roles.0.character }}{% endif %}
+    </div>
+  </div>
+  {% empty %}<p>No cast info.</p>{% endfor %}
+</div>
+
+<h4 class="mt-4">Recommended Shows</h4>
+<div class="row">
+  {% for s in recommendations %}
+  <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+    <a class="text-decoration-none" href="{% url 'tv_detail' s.id %}">
+      <img class="img-fluid rounded" src="https://image.tmdb.org/t/p/w500{{ s.poster_path }}" alt="{{ s.name }}">
+      <div class="small mt-2 text-dark">{{ s.name }}</div>
+    </a>
+  </div>
+  {% empty %}<p>No recommendations.</p>{% endfor %}
+</div>
+{% endblock %}

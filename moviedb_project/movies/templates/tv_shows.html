@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-3">{{ section|default:"TV Shows" }}</h2>
+
+<div class="row">
+  {% for s in shows %}
+  <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+    <a class="text-decoration-none" href="{% url 'tv_detail' s.id %}">
+      {% if s.poster_path %}
+      <img class="img-fluid rounded" src="https://image.tmdb.org/t/p/w500{{ s.poster_path }}" alt="{{ s.name }}">
+      {% else %}
+      <div class="ratio ratio-2x3 bg-light rounded d-flex align-items-center justify-content-center">
+        <span class="text-muted small">No poster</span>
+      </div>
+      {% endif %}
+      <div class="small mt-2 text-dark">{{ s.name }}</div>
+      <div class="small text-muted">⭐ {{ s.vote_average }}</div>
+    </a>
+  </div>
+  {% empty %}
+    <p>No TV shows found.</p>
+  {% endfor %}
+</div>
+{% endblock %}
